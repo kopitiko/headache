@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headache support</title>
+<meta name="description" content="Help and support for Headache, the anatomy card game: common questions, how to send feedback or report a wrong answer, and how to contact us.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060d14;--card:#0c1b27;--line:#22394b;--ink:#eaf6ff;--mute:#9fb4c4;--glow:#7fdbff;--ok:#5aff9b}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#173248 0,var(--bg) 700px) no-repeat,var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif}
+a{color:var(--glow)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{max-width:900px;margin:0 auto;padding:40px 20px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:center}
+.xr{width:120px;height:auto;filter:drop-shadow(0 0 18px rgba(127,219,255,.45))}
+h1{font:800 clamp(38px,8vw,56px)/1.02 "Baloo 2",sans-serif;margin:0}
+.hero p{margin:8px 0 0;color:var(--mute);font-size:18px}
+.play{display:inline-flex;align-items:center;min-height:48px;margin-top:16px;padding:0 22px;border-radius:24px;background:linear-gradient(90deg,#4fc3f7,#9ce6ff);color:#08131c;font-weight:800;text-decoration:none}
+@media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center;justify-items:center}.xr{width:90px}}
+</style>
+<header class="hero">
+  <svg class="xr" viewBox="0 0 160 250" aria-hidden="true"><rect x="4" y="4" width="152" height="242" rx="16" fill="#0b1d2b" stroke="#3b6e8f" stroke-width="3"/>
+    <g fill="none" stroke="#dff6ff" stroke-linecap="round" stroke-width="3"><circle cx="80" cy="42" r="20"/><path d="M80 64v90"/><path d="M56 80q24-8 48 0"/><path d="M58 94q22 6 44 0M58 106q22 6 44 0M60 118q20 5 40 0"/><path d="M56 80l-12 66M104 80l12 66"/><path d="M62 156q18 10 36 0"/><path d="M70 160l-6 76M90 160l6 76"/></g>
+    <circle cx="73" cy="40" r="4" fill="#dff6ff"/><circle cx="87" cy="40" r="4" fill="#dff6ff"/></svg>
+  <div><h1>Headache support</h1><p>Help for the anatomy card game where you race to name every bone.</p>
+    <a class="play" href="./">▶ Open the game</a></div>
+</header>
+
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 40px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:16px 0}
+h2{font:800 28px/1.1 "Baloo 2",sans-serif;margin:0 0 10px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:#0a1822;border:1px solid var(--line);border-radius:14px;padding:14px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--glow);color:#08131c;font-weight:800;margin-bottom:8px}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.types span{padding:6px 12px;border-radius:16px;border:1px solid var(--line);background:#0a1822;font-weight:700;font-size:14px}
+@media(max-width:640px){.steps{grid-template-columns:1fr}}
+</style>
+<main class="wrap">
+<section class="box" id="feedback">
+  <h2>Send feedback or report a problem</h2>
+  <p>The fastest way to reach us is from inside the game. Your message arrives with the details we need to fix it.</p>
+  <ol class="steps"><li>Open Headache and tap the <b>⚙️ Settings</b> gear on the home screen.</li><li>Tap <b>💬 Help &amp; feedback</b>.</li><li>Pick a topic, describe what happened, and tap <b>Send feedback</b>.</li></ol>
+  <div class="types"><span>🐞 Bug</span><span>🦴 Wrong answer</span><span>💡 Idea</span><span>👤 Account</span><span>🪙 Purchase</span><span>💬 Other</span></div>
+  <p style="margin-top:14px">Spotted a wrong anatomy answer? Pick <b>🦴 Wrong answer</b> and tell us which bone and which picture. We check every report and fix mistakes in the next update.</p>
+</section>
+
+<style>
+details{border:1px solid var(--line);border-radius:14px;background:#0a1822;margin:8px 0;padding:0 16px}
+summary{min-height:52px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+details p{margin:0 0 14px;color:var(--ink)}
+</style>
+<section class="box" id="faq">
+  <h2>Common questions</h2>
+  <details><summary>How do I play?</summary><p>An arrow points at a bone on the body. Tap the card with that bone&rsquo;s name before the clock runs out. Right answers add time and wrong ones take time away. Build every bone in the deck to win.</p></details>
+  <details><summary>How do ranks work?</summary><p>Every win gives +5 rank points and every loss takes 3. There are 9 ranks, from Cleaner to Chief of Medicine, and each new rank unlocks more bones in Ranked. Tap your rank badge in the game to see them all.</p></details>
+  <details><summary>Why did I play a computer opponent in Ranked?</summary><p>When no other player is found within about 40 seconds, Ranked matches you with a computer opponent at about your level, so you never wait too long. It counts like any Ranked match.</p></details>
+  <details><summary>How do I add or challenge a friend?</summary><p>Tap 👥 next to Settings, type your friend&rsquo;s exact username, and tap Add. When they&rsquo;re online, tap their name, choose a difficulty, and send a challenge.</p></details>
+  <details><summary>I can&rsquo;t log in.</summary><p>Log in the same way you signed up: email or Apple. For email, tap <b>Forgot password</b> on the login screen.</p></details>
+  <details><summary>I bought something but it&rsquo;s missing.</summary><p>Open Settings and tap <b>Restore purchases</b> while logged in to the same account. If it&rsquo;s still missing, send feedback with the topic set to Purchase.</p></details>
+  <details><summary>Can I change my username?</summary><p>Not in the game yet. Send feedback with the topic set to Account and tell us the name you&rsquo;d like.</p></details>
+  <details><summary>How do I delete my account?</summary><p>Open Settings and tap <b>Delete account</b>. Type your username, confirm it&rsquo;s you, and your account, username, and progress are removed.</p></details>
+  <details><summary>Who can play?</summary><p>Headache is for players 13 and older. Players aged 13 to 17 need a parent or guardian to agree to the Terms of Service, Privacy Policy, and Data Consent Policy, which you can read in Settings &rarr; Legal.</p></details>
+  <details><summary>Is Headache medical advice?</summary><p>No. Headache is a learning game. It may contain simplifications, and rank names like Nurse or Doctor are fun titles, not real qualifications.</p></details>
+</section>
+
+<section class="box" id="contact">
+  <h2>Contact us</h2>
+  <p>Can&rsquo;t open the game, or need to ask about a parent&rsquo;s request or your data? Email us and we&rsquo;ll reply within a few days.</p>
+  <p id="mail" style="font-size:20px;font-weight:800"></p>
+</section>
+</main>
+
+<style>footer{max-width:900px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:14px}</style>
+<footer>© 2026 Headache. The Terms of Service, Privacy Policy, and Data Consent Policy are in the game under Settings &rarr; Legal.</footer>
+<script>
+{// put your support email between the quotes
+const SUPPORT_EMAIL='';
+const m=document.getElementById('mail');
+if(SUPPORT_EMAIL){const a=document.createElement('a');a.href='mailto:'+SUPPORT_EMAIL;a.textContent=SUPPORT_EMAIL;m.append(a)}
+else m.textContent='Email address coming soon. In the meantime, use Help & feedback in the game.'}
+</script>
+</body>
+</html>
