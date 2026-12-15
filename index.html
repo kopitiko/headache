@@ -2048,7 +2048,7 @@ function bonesEarned(r){r=r||achRec();return ACH.filter(a=>r.got.includes(a.id))
 function bonesLeft(r){r=r||achRec();return Math.max(0,bonesEarned(r)-(+r.bs||0))}
 function myTitle(){const r=achRec(),t=BREW.find(x=>x.id===r.ti);return t&&asArr(r.bu).includes(t.id)?t.n:''}
 var achDb=LS.get('skullBuilderAch',{});
-function achRec(){const n=pname();let r=achDb[n];if(!r||typeof r!=='object'){r=achDb[n]={right:0,bestP:0,got:[]};r.got=ACH.filter(a=>a.v(r)>=a.goal).map(a=>a.id);LS.set('skullBuilderAch',achDb)}
+function achRec(){const n=pname();let r=achDb[n];if(!r||typeof r!=='object'){r=achDb[n]={right:0,bestP:0,got:[]};r.got=ACH.filter(a=>a.v(r)>=a.goal).map(a=>a.id);if(!window.__acctDeleted&&n!=='Player')LS.set('skullBuilderAch',achDb)}
   r.right=+r.right||0;r.bestP=+r.bestP||0;r.got=Array.isArray(r.got)?r.got:[];return r}
 let achQ=[],achBusy=false;
 const ACHF=['skull','body','flaw','headache','bot',...XORD.map(p=>'perf_'+p)];
@@ -2313,8 +2313,9 @@ async function deleteAccount(){const n=pname(),m=$('delMsg'),go=$('delGo');if(go
     else{m.textContent='Deleting your account…';if(db&&uid){window.__acctDeleted=true;await saving.catch(()=>{});const ref=db.doc('scores/'+uid),sn=await ref.get();if(sn.exists)await ref.set({entries:{}})}}
     window.__acctDeleted=true; // nothing may save this player again before the page reloads
     // then everything saved on this device
-    for(const [k,o] of [['skullBuilderRank',ranks],['skullBuilderCoins',coinDb],['skullBuilderAch',achDb],['skullBuilderScores',local],['skullBuilderBestTier',bestT],['skullBuilderLearn',learn]]){delete o[n];LS.set(k,o)}
-    LS.set('skullBuilderName','');LS.set('skullBuilderLevel','head');LS.set('skullBuilderDeck','#1d4f73');
+    for(const o of [ranks,coinDb,achDb,local,bestT,learn])for(const k of Object.keys(o||{}))delete o[k];
+    try{Object.keys(localStorage).filter(k=>/^skullBuilder/.test(k)&&k!=='skullBuilderSound').forEach(k=>localStorage.removeItem(k))}catch(e){}
+    try{const _set=LS.set;LS.set=(k,v)=>{if(/^skullBuilder/.test(k)&&k!=='skullBuilderSound')return;return _set(k,v)}}catch(e){}
     try{if(vs&&vs.room)vs.room.leave&&vs.room.leave()}catch(e){}
     m.textContent='Your account has been deleted. Goodbye! 👋';try{if(fbOn)await firebase.auth().signOut()}catch(e){}setTimeout(()=>location.reload(),1500)}
   catch(e){go.disabled=false;m.textContent='Could not delete your account. Check your connection and try again.'}}
@@ -2417,6 +2418,8 @@ function applyGlow(){const b=$('deckB');if(!b)return;Object.keys(GLOWS).forEach(
   if(a)a.innerHTML=Object.entries(COLS).map(([c,n])=>`<button type="button" class="swatch" data-deck="${c}" style="--sw:${c}" aria-label="${n} deck" aria-pressed="false"></button>`).join('');
   if(b)b.innerHTML=Object.entries(PREM).map(([k,P])=>`<button type="button" class="pswatch" data-prem="${k}" aria-label="${P.n} deck, ${P.p} gold coin${P.p>1?'s':''}" aria-pressed="false"><span class="pdisc" style="background:var(--pbg-${k})"></span><span class="pprice">${P.bone?'🦴':`<i class="coin"></i>${P.p}`}</span></button>`).join('')})();
 let coinDb=LS.get('skullBuilderCoins',{});
+// clean-up: "Player" is only the logged-out placeholder name. Nothing should ever be saved under it, and old copies could leak into new accounts.
+try{freshStart('Player')}catch(e){}
 const coinRec=()=>{const n=pname();const r=coinDb[n]=coinDb[n]||{wins:0,coins:0,owned:[]};r.owned=Array.isArray(r.owned)?r.owned.filter(k=>PREM[k]):[];r.parts=Array.isArray(r.parts)?r.parts.filter(k=>PPRICE[k]):[];r.cols=Array.isArray(r.cols)?r.cols.filter(c=>COLS[c]&&!FREEC.includes(c)):[];r.gl=Array.isArray(r.gl)?r.gl.filter(k=>GLOWS[k]):[];r.glu=typeof r.glu==='string'&&GLOWS[r.glu]?r.glu:'';r.tx=Array.isArray(r.tx)?r.tx.filter(x=>typeof x==='string').slice(-60):[];r.v=Math.max(0,+r.v||0);r.we=Array.isArray(r.we)?r.we.filter(k=>WFX[k]&&k!=='confetti'):[];r.weu=typeof r.weu==='string'&&(r.weu==='off'||WFX[r.weu])?r.weu:'confetti';r.ru=Array.isArray(r.ru)?r.ru.filter(x=>typeof x==='string'):[];r.wins=Math.max(0,+r.wins||0);r.coins=Math.max(0,+r.coins||0);r.inf=!!r.inf;if(r.inf)r.coins=999999;return r};
 const colOwned=c=>FREEC.includes(c)||coinRec().cols.includes(c);
 const cs=r=>r.inf?'∞':r.coins;
@@ -2448,10 +2451,31 @@ let iapPrice='',iapReady=null,iapUser='';
 function nat(){return!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}
 const IAP=()=>nat()&&RC_IOS_KEY&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Purchases||null;
 const iapOwns=ci=>!!(ci&&((ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[IAP_ENT])||(ci.allPurchasedProductIdentifiers||[]).includes(IAP_ID)||(ci.nonSubscriptionTransactions||[]).some(t=>t&&(t.productIdentifier===IAP_ID||t.productId===IAP_ID))));
+// ---- 🌐 Website purchases (Stripe through RevenueCat Web Billing). Paste the Web Billing PUBLIC key from
+// RevenueCat → Project settings → API keys into RC_WEB_KEY. Empty = the website shows "Coming soon".
+// RevenueCat needs an Offering (e.g. "default") holding one package for each product id (headache_all_bones, headache_coins_3/10/25).
+const RC_WEB_KEY='rcb_sb_wJRylUeWcCJKWytjbhCSwHEjK'; // SANDBOX key (pretend money). Swap for the production Web Billing key when going live.
+const RC_WEB_SDK='https://cdn.jsdelivr.net/npm/@revenuecat/purchases-js@1/+esm';
+let rcWeb=null;
+const webPayOn=()=>!!RC_WEB_KEY&&!nat()&&typeof fbUser!=='undefined'&&!!fbUser;
+function webIap(){if(!webPayOn())return Promise.resolve(null);if(rcWeb)return rcWeb;
+  rcWeb=(async()=>{const m=await import(RC_WEB_SDK);const P=m.Purchases||(m.default&&m.default.Purchases);P.configure({apiKey:RC_WEB_KEY,appUserId:fbUser.uid});return{m,P:P.getSharedInstance()}})().catch(e=>{rcWeb=null;return null});
+  return rcWeb}
+async function webPkg(W,id){const o=await W.P.getOfferings();const offs=[o&&o.current,...Object.values((o&&o.all)||{})].filter(Boolean);
+  for(const off of offs)for(const p of (off.availablePackages||[])){const pr=p.webBillingProduct||p.rcBillingProduct||p.product||{};if(pr.identifier===id||p.identifier===id)return p}return null}
+const webOwnsAll=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[IAP_ENT]);
+async function webBuy(id,m){m.textContent='Opening secure checkout…';const W=await webIap();
+  if(!W){m.textContent='Checkout isn’t reachable right now. Check your internet and try again.';sfx('soon');return null}
+  try{const pkg=await webPkg(W,id);if(!pkg){m.textContent='This item isn’t available yet. Try again later.';sfx('soon');return null}
+    const r=await W.P.purchase({rcPackage:pkg});return r||{}}
+  catch(e){const C=W.m.ErrorCode||{};m.textContent=(e&&(e.errorCode===C.UserCancelledError||/cancel/i.test(String(e.message||''))))?'Purchase cancelled. No money was taken.':'The purchase didn’t go through, and no money was taken. Please try again.';return null}}
+// when a website player logs in: anything already bought (website or iPhone) is unlocked automatically
+async function webRestore(){try{const W=await webIap();if(!W)return;const ci=await W.P.getCustomerInfo();if(webOwnsAll(ci)&&!ORDER.every(p=>unlocked(p)))grantAllBones(true)}catch(e){}}
 async function iapProducts(ids){const r=await IAP().getProducts({productIdentifiers:ids,type:'NON_SUBSCRIPTION'});return r&&r.products||[]}
 const packCoins=id=>{const P=COINPACKS.find(x=>x.id===id);return P?P.n:0};
 async function buyPack(id){const P=COINPACKS.find(x=>x.id===id),m=$('shopCMsg');if(!P)return;
-  if(!nat()){m.innerHTML='<b>Coming soon!</b> Coin packs will be sold in the Headache iPhone app. You can also earn a coin every 25 Ranked or friends wins.';sfx('soon');return}
+  if(!nat()){if(webPayOn()){const r=await webBuy(id,m);if(!r)return;const tx='w'+Date.now()+Math.random().toString(36).slice(2,7),c=coinRec();if(!c.tx.includes(tx)){c.tx.push(tx);c.tx=c.tx.slice(-60);if(!c.inf)c.coins+=P.n;saveCoins();renderCoins();renderShop()}sfx('cash');$('shopCMsg').innerHTML=`<b>Thank you!</b> ${P.n} gold coins were added to your account. 🪙`;return}
+    m.innerHTML='<b>Coming soon!</b> Coin packs will be for sale soon. You can also earn a coin every 25 Ranked or friends wins.';sfx('soon');return}
   if(!IAP()){m.innerHTML='<b>Coming soon!</b> Coin packs open once the App Store items are set up.';sfx('soon');return}
   m.textContent='Opening the App Store…';
   if(!(await iapInit())){m.textContent='The App Store isn’t reachable right now. Check your internet and try again.';sfx('soon');return}
@@ -2486,6 +2510,7 @@ async function iapRestore(){const m=$('shopAMsg');m.textContent='Checking your p
 function buyAllBones(){if(ORDER.every(p=>unlocked(p)))return;const m=$('shopAMsg');
   // inside the iPhone app Apple requires its own in-app purchase (no outside payment links)
   if(nat()){if(IAP()){iapBuy(m);return}m.innerHTML='<b>Coming soon!</b> Buying all bones will open once the App Store item is set up.';sfx('soon');return}
+  if(webPayOn()){(async()=>{const r=await webBuy(IAP_ID,m);if(!r)return;grantAllBones();m.innerHTML='<b>Thank you!</b> Every bone is unlocked on your account. 🦴'})();return}
   if(!PAY_LINK){m.innerHTML='<b>Coming soon!</b> Buying all bones for '+ALLB_PRICE+' will open once payments are set up.';sfx('soon');return}
   window.open(PAY_LINK,'_blank','noopener')}
 // call this only after the payment is confirmed: unlocks every bone set on this account
@@ -3367,24 +3392,26 @@ $('gSend').addEventListener('click',async()=>{audio();let n=$('gTel').value.repl
 async function verifyCode(){const c=$('gCode').value.trim();if(!/^\d{6}$/.test(c)){gm('Type the 6-digit code from the text.');return}gm('Checking…');try{await phoneConf.confirm(c);gm('')}catch(e){gm(authErr(e))}}
 $('gVerify').addEventListener('click',verifyCode);$('gCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();verifyCode()}});
 $('gBack').addEventListener('click',()=>{$('gPh2').hidden=true;$('gPh1').hidden=false;$('gCode').value='';phoneConf=null;gm('')});
+// wipe anything stored on this device under a name (used for brand-new accounts and for the logged-out placeholder "Player")
+function freshStart(n){for(const [k,o] of [['skullBuilderRank',ranks],['skullBuilderCoins',coinDb],['skullBuilderAch',achDb],['skullBuilderScores',local],['skullBuilderBestTier',bestT],['skullBuilderLearn',learn]]){if(o&&Object.prototype.hasOwnProperty.call(o,n)){delete o[n];LS.set(k,o)}}
+  try{const nw=LS.get('skullBuilderNews',{});if(nw[n]){delete nw[n];LS.set('skullBuilderNews',nw)}}catch(e){}}
 async function claimName(){const n=$('gName').value.trim(),m=$('gMsg');
   if(!/^[A-Za-z0-9_]{3,15}$/.test(n)){m.textContent='Use 3 to 15 letters, numbers or _ (no spaces).';return}
   if(!fbUser){// inside Claude: no accounts, so check the names already on the shared leaderboard
     const taken=(shared||[]).some(d=>d.id!==uid&&d.entries&&Object.keys(d.entries).some(k=>k.toLowerCase()===n.toLowerCase()));
     if(taken){m.textContent=`"${n}" is taken. Try another username.`;return}
-    const old=pname();if(old!==n){if(ranks[old]!==undefined&&ranks[n]===undefined){ranks[n]=ranks[old];LS.set('skullBuilderRank',ranks)}if(coinDb[old]&&!coinDb[n]){coinDb[n]=coinDb[old];LS.set('skullBuilderCoins',coinDb)}if(achDb[old]&&!achDb[n]){achDb[n]=achDb[old];LS.set('skullBuilderAch',achDb)}if(local[old]&&!local[n]){local[n]=local[old];LS.set('skullBuilderScores',local)}}
+    freshStart(n); // a new name always starts from zero
     const i=$('pname');i.value=n;i.dispatchEvent(new Event('input'));$('acctRow').hidden=false;$('delRow').hidden=false;$('acctTxt').textContent=`Username: ${n}`;$('logoutBtn').hidden=true;gate('in');return}
   const cons=consentCheck($('gCons'));if(!cons)return;if(cons==='child')return underAge();
   $('gSave').disabled=true;m.textContent='Checking…';
   try{const uidNow=fbUser.uid,res=await firebase.database().ref('usernames/'+n.toLowerCase()).transaction(cur=>cur===null||cur===uidNow?uidNow:undefined);
     if(!res.committed){m.textContent=`"${n}" is taken. Try another username.`;$('gSave').disabled=false;return}
     await firebase.database().ref('users/'+uidNow).set({name:n,since:Date.now(),consent:cons});consentSeen=cons;
-    // carry over anything already played on this device
-    const old=pname();if(old!==n){if(ranks[old]!==undefined&&ranks[n]===undefined){ranks[n]=ranks[old];LS.set('skullBuilderRank',ranks)}if(coinDb[old]&&!coinDb[n]){coinDb[n]=coinDb[old];LS.set('skullBuilderCoins',coinDb)}
-      if(achDb[old]&&!achDb[n]){achDb[n]=achDb[old];LS.set('skullBuilderAch',achDb)}if(local[old]&&!local[n]){local[n]=local[old];LS.set('skullBuilderScores',local)}if(bestT[old]!==undefined&&bestT[n]===undefined){bestT[n]=bestT[old];LS.set('skullBuilderBestTier',bestT)}}
+    // a brand-new account always starts from zero: nothing is handed over from this device
+    freshStart(n);
     $('gSave').disabled=false;fbEnter(n)}catch(e){$('gSave').disabled=false;m.textContent='Could not save your username. Check your connection and try again.'}}
 $('gSave').addEventListener('click',claimName);$('gName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();claimName()}});
-function fbEnter(name){fbName=name;setTimeout(()=>{try{loadNewsOnline()}catch(e){}},1200);setTimeout(()=>{try{iapInit()}catch(e){}},1500);const i=$('pname');i.value=name;i.readOnly=true;i.title='Your username';i.dispatchEvent(new Event('input'));
+function fbEnter(name){fbName=name;setTimeout(()=>{try{webRestore()}catch(e){}},2000);setTimeout(()=>{try{loadNewsOnline()}catch(e){}},1200);setTimeout(()=>{try{iapInit()}catch(e){}},1500);const i=$('pname');i.value=name;i.readOnly=true;i.title='Your username';i.dispatchEvent(new Event('input'));
   $('acctRow').hidden=false;$('delRow').hidden=false;$('acctTxt').textContent=`Logged in as ${name}`+(fbUser&&(fbUser.email||fbUser.phoneNumber)?` (${fbUser.email||fbUser.phoneNumber})`:'');gate('in');
   connect(fbProvider);if(!vs.room){vs.room=fbRoom('lobby');wireLobby()}else renderVs()}
 $('logoutBtn').addEventListener('click',async()=>{try{if(vs.named)await vs.named.leave();if(vs.room&&vs.room.leave)await vs.room.leave()}catch(e){}
